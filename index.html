@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Stich</title>
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    color:white;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    background: linear-gradient(135deg,#ff2a75,#ff6fa0);
+    animation: gradientAnim 20s ease infinite;
+    overflow-y:auto; /* permite scroll vertical */
+    scroll-behavior: smooth; /* scroll suave */
+}
+
+@keyframes gradientAnim {
+    0%{background: linear-gradient(135deg,#ff2a75,#ff6fa0);}
+    50%{background: linear-gradient(135deg,#ff6fa0,#ff2a75);}
+    100%{background: linear-gradient(135deg,#ff2a75,#ff6fa0);}
+}
+
+#mensaje{
+    margin-top:2vh;
+    font-size:4.5vw;
+    font-weight:bold;
+    z-index:20;
+}
+
+#contador{
+    margin-top:1vh;
+    font-size:3vw;
+    z-index:20;
+}
+
+canvas{
+    position:absolute;
+    left:0;
+    top:0;
+    z-index:0;
+}
+
+#stich{
+    margin-top:3vh;
+    width:55vw;
+    max-width:350px;
+    height:auto;
+    animation:bounce 1.2s infinite ease-in-out;
+    z-index:10;
+    position:relative;
+    filter: drop-shadow(0 0 25px rgba(255,182,193,0.7));
+    cursor:pointer;
+}
+
+#stich img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+@keyframes bounce{
+    0%{ transform:scale(1);}
+    50%{ transform:scale(1.05);}
+    100%{ transform:scale(1);}
+}
+
+#sentimental {
+    width: 90%;
+    max-width: 700px;
+    padding: 14px;
+    border-radius: 20px;
+    font-size: 3.3vw;
+    line-height: 1.6;
+    text-align: left;
+    font-family: 'Georgia', serif;
+    margin-top:2vh;
+    word-wrap: break-word;
+    overflow:hidden;
+    color:#fff;
+    text-shadow: 0 0 10px rgba(255,182,193,0.8);
+    opacity:0; 
+    transform: translateY(30px);
+    transition: opacity 1s, transform 1s;
+    background: linear-gradient(120deg, #ff7eb9, #ff758c, #ff9ec3);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 3s linear infinite;
+}
+
+/* Animación de brillo del texto */
+@keyframes shine {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+@media (max-width:480px){
+    #mensaje { font-size:5vw; margin-top:2vh;}
+    #contador { font-size:3vw; margin-top:1vh;}
+    #stich { width:70vw; max-width:250px; margin-top:2vh; }
+    #sentimental { font-size:3.2vw; padding:10px; margin-top:1vh;}
+}
+</style>
+</head>
+<body>
+
+<div id="mensaje">FELIZ CUMPLEAÑOS ❤️</div>
+<div id="contador"></div>
+
+<canvas id="canvas"></canvas>
+
+<div id="stich">
+    <img src="https://i.postimg.cc/kMYW5Yv9/stich.jpg" alt="Stitch">
+</div>
+
+<div id="sentimental"></div>
+
+<audio id="popSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3" preload="auto"></audio>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let hearts = [];
+let sparks = [];
+
+function drawHeart(x,y,size,color,alpha){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(size,size);
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.bezierCurveTo(0,-3,-5,-3,-5,0);
+    ctx.bezierCurveTo(-5,3,0,5,0,7);
+    ctx.bezierCurveTo(0,5,5,3,5,0);
+    ctx.bezierCurveTo(5,-3,0,-3,0,0);
+    ctx.fillStyle = `rgba(${color},${alpha})`;
+    ctx.fill();
+    ctx.restore();
+}
+
+function createHearts(){
+    for(let i=0;i<60;i++){
+        let color = (Math.random() > 0.5) ? "255,0,0" : "255,105,180";
+        hearts.push({
+            x: Math.random()*canvas.width,
+            y: Math.random()*canvas.height,
+            size: Math.random()*3+1,
+            speed: Math.random()*1+0.5,
+            alpha: Math.random()*0.7+0.3,
+            direction: Math.random()*2-1,
+            color: color
+        });
+    }
+}
+
+function createSparks(){
+    for(let i=0;i<30;i++){
+        sparks.push({
+            x: canvas.width/2 + (Math.random()*200-100),
+            y: canvas.height/2 + (Math.random()*200-100),
+            size: Math.random()*3+1,
+            alpha: Math.random()
+        });
+    }
+}
+
+let boost = 1;
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    hearts.forEach(h=>{
+        drawHeart(h.x,h.y,h.size,h.color,h.alpha);
+        h.y -= h.speed*boost;
+        h.x += h.direction*0.2*boost;
+        h.alpha += (Math.random()*0.02-0.01);
+        if(h.alpha>1) h.alpha=1;
+        if(h.alpha<0.3) h.alpha=0.3;
+        if(h.y<0){ h.y=canvas.height; h.x=Math.random()*canvas.width; }
+        if(h.x>canvas.width) h.x=0;
+        if(h.x<0) h.x=canvas.width;
+    });
+    sparks.forEach(s=>{
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+        ctx.fill();
+        s.alpha += (Math.random()*0.05-0.025);
+        if(s.alpha>1)s.alpha=1;
+        if(s.alpha<0)s.alpha=0;
+    });
+    requestAnimationFrame(animate);
+}
+
+createHearts();
+createSparks();
+animate();
+
+let inicio = new Date(2007,2,9,0,0,0); 
+function actualizarTiempo(){
+    let ahora = new Date();
+    let años = ahora.getFullYear() - inicio.getFullYear();
+    let meses = ahora.getMonth() - inicio.getMonth();
+    let dias = ahora.getDate() - inicio.getDate();
+    if(dias<0){ meses--; let ultimoMes = new Date(ahora.getFullYear(), ahora.getMonth(), 0).getDate(); dias+=ultimoMes; }
+    if(meses<0){ años--; meses+=12; }
+    let horas = ahora.getHours();
+    let minutos = ahora.getMinutes();
+    let segundos = ahora.getSeconds();
+    document.getElementById("contador").innerHTML =
+    "Hace un tiempo nació una niña muy bella ❤️<br><br>" +
+    años+" años "+meses+" meses "+dias+" días<br>"+
+    horas+" horas "+minutos+" minutos "+segundos+" segundos";
+}
+setInterval(actualizarTiempo,1000);
+
+const textos = [
+    "Desde el primer momento que te conocí, me gustaste. Cada vez que te veo sonreir me enamoro mas de ti de lo bonita que es esa sonrisa tuya.",
+    "Espero puedas pasarla bien con tu Mami ,diviertete, come bien jsjs , espero algún dia poder conocerla me encantaria saber gracias a quien eres tan valiente y hermosa.",
+    "Quiero que sepas que siempre tendrás un lugar en mi vida, sin importar la distancia ni el tiempo o la circunstancias. Mi cariño por ti crece cada día más que te ve sonseir.",
+    "Gracias por ser quien eres, por tu ternura, tu alegría y tu sinceridad. No hay palabras suficientes para expresar lo importante que eres para mí.",
+    "Espero que cada día que pase te recuerdes lo especial que eres, unica , y que la felicidad siempre te acompañe."
+];
+
+const container = document.getElementById("sentimental");
+let lineaActual=0, charActual=0;
+
+function escribirLinea(){
+    if(lineaActual < textos.length){
+        if(charActual < textos[lineaActual].length){
+            container.innerHTML += textos[lineaActual][charActual];
+            charActual++;
+            container.style.opacity=1;
+            container.style.transform='translateY(0)';
+            setTimeout(()=>{
+                escribirLinea();
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); // Auto-scroll
+            },25);
+        } else {
+            container.innerHTML += "<br><br>";
+            lineaActual++;
+            charActual=0;
+            setTimeout(()=>{
+                escribirLinea();
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            },40);
+        }
+    } else {
+        container.style.opacity=1;
+        container.style.transform='translateY(0)';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+}
+
+// Inicia efecto mágico
+container.style.opacity=0;
+container.style.transform='translateY(30px)';
+escribirLinea();
+
+// Interacción con Stitch
+const stichDiv = document.getElementById("stich");
+const popSound = document.getElementById("popSound");
+
+stichDiv.addEventListener("mouseenter",()=>{
+    boost=2;
+    popSound.currentTime=0;
+    popSound.play();
+});
+stichDiv.addEventListener("mouseleave",()=>{ boost=1; });
+
+stichDiv.addEventListener("touchstart",()=>{
+    boost=2;
+    popSound.currentTime=0;
+    popSound.play();
+});
+stichDiv.addEventListener("touchend",()=>{ boost=1; });
+
+</script>
+</body>
+</html> 
